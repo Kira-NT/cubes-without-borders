@@ -77,6 +77,9 @@ public final class WindowPlacementStrategies {
     private static void moveAndResize(Window window) {
         //? if >=26.3 {
         org.lwjgl.sdl.SDLVideo.SDL_SetWindowFullscreen(window.handle(), false);
+        if ((org.lwjgl.sdl.SDLVideo.SDL_GetWindowFlags(window.handle()) & org.lwjgl.sdl.SDLVideo.SDL_WINDOW_MAXIMIZED) != 0 && org.lwjgl.sdl.SDLVideo.SDL_RestoreWindow(window.handle())) {
+            org.lwjgl.sdl.SDLVideo.SDL_SyncWindow(window.handle());
+        }
         org.lwjgl.sdl.SDLVideo.SDL_SetWindowPosition(window.handle(), window.x, window.y);
         org.lwjgl.sdl.SDLVideo.SDL_SetWindowSize(window.handle(), window.width, window.height);
         //?} else
