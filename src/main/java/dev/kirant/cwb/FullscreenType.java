@@ -1,6 +1,7 @@
 package dev.kirant.cwb;
 
 import com.mojang.blaze3d.platform.*;
+import dev.kirant.cwb.util.*;
 
 import java.util.Objects;
 
@@ -33,28 +34,36 @@ public class FullscreenType {
     }
 
     public void enable(Window window, Monitor monitor, VideoMode videoMode) {
+        OS.restore(window);
+
         for (WindowHint hint : this.hintsBeforePlacement) {
             hint.set(window, false);
         }
+        OS.sync(window);
 
         this.placementStrategy.apply(window, monitor, videoMode);
+        OS.sync(window);
 
         for (WindowHint hint : this.hintsAfterPlacement) {
             hint.set(window, false);
         }
+        OS.sync(window);
 
-        WindowHints.RESTORED.set(window, false);
+        OS.focus(window);
     }
 
     public void disable(Window window) {
-        for (int i = this.hintsBeforePlacement.length - 1; i >= 0; i--) {
-            this.hintsBeforePlacement[i].set(window, true);
-        }
-
         for (int i = this.hintsAfterPlacement.length - 1; i >= 0; i--) {
             this.hintsAfterPlacement[i].set(window, true);
         }
+        OS.sync(window);
 
-        WindowHints.RESTORED.set(window, true);
+        for (int i = this.hintsBeforePlacement.length - 1; i >= 0; i--) {
+            this.hintsBeforePlacement[i].set(window, true);
+        }
+        OS.sync(window);
+
+        OS.restore(window);
+        OS.focus(window);
     }
 }

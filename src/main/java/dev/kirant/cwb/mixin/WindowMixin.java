@@ -246,16 +246,11 @@ abstract class WindowMixin implements FullscreenManager {
 
     private void refreshWindowSize() {
         Window window = (Window)(Object)this;
+        OS.sync(window);
         try (MemoryStack stack = MemoryStack.stackPush()) {
             IntBuffer size = stack.mallocInt(2);
-            //? if >=26.3 {
-            org.lwjgl.sdl.SDLEvents.SDL_PumpEvents();
-            org.lwjgl.sdl.SDLVideo.SDL_SyncWindow(window.handle());
-            org.lwjgl.sdl.SDLVideo.SDL_GetWindowSize(window.handle(), size, size.slice(1, 1));
-            //?} else {
-            /*org.lwjgl.glfw.GLFW.glfwPollEvents();
-            org.lwjgl.glfw.GLFW.glfwGetWindowSize(window.handle(), size, (IntBuffer)size.duplicate().position(1));
-            *///?}
+            //~ if >=26.3 'glfw.GLFW.glfw' -> 'sdl.SDLVideo.SDL_'
+            org.lwjgl.sdl.SDLVideo.SDL_GetWindowSize(window.handle(), size, (IntBuffer)size.duplicate().position(1));
             window.width = size.get(0) > 0 ? size.get(0) : 1;
             window.height = size.get(1) > 0 ? size.get(1) : 1;
         }

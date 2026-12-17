@@ -25,6 +25,21 @@ public final class OS {
         return OS.isUnix() && System.getProperty("os.name").contains("Mac");
     }
 
+    //~ if >=26.3 'glfw.GLFW.glfw' -> 'sdl.SDLVideo.SDL_', 'PollEvents(' -> 'SyncWindow(window.handle()', FocusWindow -> ShowWindow {
+    public static void sync(Window window) {
+        org.lwjgl.sdl.SDLVideo.SDL_SyncWindow(window.handle());
+    }
+
+    public static void restore(Window window) {
+        org.lwjgl.sdl.SDLVideo.SDL_RestoreWindow(window.handle());
+        OS.sync(window);
+    }
+
+    public static void focus(Window window) {
+        org.lwjgl.sdl.SDLVideo.SDL_ShowWindow(window.handle());
+    }
+    //~}
+
     public static final class Windows {
         private static final String FAKE_CMD = "do.not.touch.this.process.please / net.minecraft.client.main.Main / ";
 
