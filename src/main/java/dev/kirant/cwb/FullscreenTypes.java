@@ -21,23 +21,45 @@ public final class FullscreenTypes {
             VALUES[2] = maximizedFullscreen;
             VALUES[1] = new FullscreenType("windows:windowed", WindowPlacementStrategies.OVERSCAN, WindowHints.DECORATED, WindowHints.AUTO_ICONIFY);
             VALUES[0] = windowedFullscreen;
-        } else if (OS.isMacOS()) {
-            Consumer<Window> enableDockAndMenuBar = w -> OS.MacOS.setHasDockAndMenuBar(true, true);
-            Consumer<Window> disableDockAndMenuBar = w -> OS.MacOS.setHasDockAndMenuBar(CWB.CONFIG.getAutoHideDock() ? null : false, CWB.CONFIG.getAutoHideMenuBar() ? null : false);
-            Consumer<Window> disableDock = w -> OS.MacOS.setHasDockAndMenuBar(CWB.CONFIG.getAutoHideDock() ? null : false, true);
-            WindowHint hasDockAndMenuBar = WindowHint.of(enableDockAndMenuBar, disableDockAndMenuBar);
-            WindowHint hasDock = WindowHint.of(enableDockAndMenuBar, disableDock);
-            WindowHint hasShadow = OS.MacOS::setHasShadow;
-            WindowHint stub = WindowHint.of(OS.MacOS::registerWindowWillReturnFieldEditorStub);
-            VALUES[3] = windowedFullscreen;
-            VALUES[2] = maximizedFullscreen;
-            VALUES[1] = new FullscreenType("macos:windowed", WindowPlacementStrategies.FILL_MONITOR_SAFE_AREA, new WindowHint[] { WindowHints.DECORATED, WindowHints.AUTO_ICONIFY, hasShadow, hasDock, stub }, WindowHints.RESIZABLE);
-            VALUES[0] = new FullscreenType("macos:borderless", WindowPlacementStrategies.FILL_MONITOR_SAFE_AREA, new WindowHint[] { WindowHints.DECORATED, WindowHints.AUTO_ICONIFY, hasShadow, hasDockAndMenuBar, stub }, WindowHints.RESIZABLE);
-        } else {
+        } else if (!OS.isMacOS()) {
             VALUES[2] = windowedFullscreen;
             VALUES[1] = maximizedFullscreen;
             VALUES[0] = new FullscreenType("linux:borderless", WindowPlacementStrategies.BIND_TO_MONITOR, WindowHints.AUTO_ICONIFY);
+        } else {
+            VALUES[3] = windowedFullscreen;
+            VALUES[2] = maximizedFullscreen;
+            VALUES[1] = FullscreenTypes.createForMacOS("macos:windowed", WindowPlacementStrategies.MAXIMIZE, WindowHints.MacOS.HAS_DOCK);
+            VALUES[0] = FullscreenTypes.createForMacOS("macos:borderless", WindowPlacementStrategies.MAXIMIZE, WindowHints.MacOS.HAS_DOCK_AND_MENU_BAR);
         }
+    }
+
+    private static FullscreenType createForMacOS(String id, WindowPlacementStrategy placementStrategy, WindowHint hasDockOrMenuBar) {
+        return new FullscreenType
+        (
+            id,
+            placementStrategy,
+            new WindowHint[]
+            {
+                WindowHints.DECORATED,
+                WindowHints.AUTO_ICONIFY,
+                (w, v) -> OS.MacOS.registerWindowWillReturnFieldEditorStub(w),
+                // GLFW makes undecorated windows non-resizable.
+                // macOS then proceeds to ghost maximization requests for such windows.
+                // Thanks everybody for your cooperation! Very fun and useful behavior.
+                (w, v) -> OS.MacOS.setResizable(w, true),
+                hasDockOrMenuBar,
+                WindowHints.MacOS.HAS_SHADOW,
+            },
+            new WindowHint[]
+            {
+                // GLFW tends to re-enable the window shadow for no reason whatsoever.
+                // Disable it again! Do NOT remove the initial call, though, as it is
+                // necessary for calculating the correct window bounds.
+                WindowHints.MacOS.HAS_SHADOW,
+                WindowHints.RESIZABLE,
+                WindowHints.MacOS.RESIZABLE,
+            }
+        );
     }
 
     public static FullscreenType exclusive() {

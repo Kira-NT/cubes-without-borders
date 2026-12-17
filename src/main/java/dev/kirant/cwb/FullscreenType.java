@@ -22,7 +22,7 @@ public class FullscreenType {
         this(id, placementStrategy, hints, new WindowHint[0]);
     }
 
-    public FullscreenType(String id, WindowPlacementStrategy placementStrategy, WindowHint[] hintsBeforePlacement, WindowHint... hintsAfterPlacement) {
+    public FullscreenType(String id, WindowPlacementStrategy placementStrategy, WindowHint[] hintsBeforePlacement, WindowHint[] hintsAfterPlacement) {
         this.id = Objects.requireNonNull(id);
         this.placementStrategy = Objects.requireNonNull(placementStrategy);
         this.hintsBeforePlacement = Objects.requireNonNull(hintsBeforePlacement);
