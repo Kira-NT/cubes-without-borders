@@ -58,6 +58,7 @@ public final class FullscreenTypes {
                 WindowHints.MacOS.HAS_SHADOW,
                 WindowHints.RESIZABLE,
                 WindowHints.MacOS.RESIZABLE,
+                WindowHints.MacOS.MOVABLE,
             }
         );
     }

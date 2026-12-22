@@ -10,7 +10,6 @@ import org.lwjgl.system.macosx.ObjCRuntime;
 
 import java.io.File;
 import java.nio.ByteBuffer;
-import java.util.*;
 
 public final class OS {
     public static boolean isWindows() {
@@ -136,6 +135,10 @@ public final class OS {
 
         public static void setHasShadow(Window window, boolean hasShadow) {
             MacOS.getNSWindow(window).send("setHasShadow:", hasShadow);
+        }
+
+        public static void setMovable(Window window, boolean movable) {
+            MacOS.getNSWindow(window).send("setMovable:", movable);
         }
 
         public static void setResizable(Window window, boolean resizable) {
