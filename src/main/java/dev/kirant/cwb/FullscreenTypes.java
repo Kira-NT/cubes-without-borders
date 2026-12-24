@@ -25,6 +25,11 @@ public final class FullscreenTypes {
             VALUES[2] = windowedFullscreen;
             VALUES[1] = maximizedFullscreen;
             VALUES[0] = new FullscreenType("linux:borderless", WindowPlacementStrategies.BIND_TO_MONITOR, WindowHints.AUTO_ICONIFY);
+        } else if (OS.MacOS.hasNotch(null)) {
+            VALUES[3] = windowedFullscreen;
+            VALUES[2] = maximizedFullscreen;
+            VALUES[1] = FullscreenTypes.createForMacOS("macos:windowed", WindowPlacementStrategies.MAXIMIZE, WindowHints.MacOS.HAS_DOCK_AND_MENU_BAR);
+            VALUES[0] = FullscreenTypes.createForMacOS("macos:borderless", WindowPlacementStrategies.FILL_MONITOR, WindowHints.MacOS.HAS_DOCK_AND_MENU_BAR);
         } else {
             VALUES[3] = windowedFullscreen;
             VALUES[2] = maximizedFullscreen;

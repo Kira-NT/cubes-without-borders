@@ -1,10 +1,11 @@
 package dev.kirant.cwb.util;
 
 import ca.weblite.objc.*;
-import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.platform.*;
 import com.sun.jna.Callback;
-import com.sun.jna.CallbackReference;
+import com.sun.jna.Library;
 import com.sun.jna.Pointer;
+import com.sun.jna.*;
 import org.lwjgl.system.*;
 import org.lwjgl.system.macosx.ObjCRuntime;
 
@@ -117,6 +118,19 @@ public final class OS {
             return new Proxy(new Pointer(nsWindow));
         }
 
+        public static boolean hasNotch(Window window) {
+            Proxy nsScreen = window == null ? Client.getInstance().sendProxy("NSScreen", "screens").sendProxy("objectAtIndex:", 0) : MacOS.getNSWindow(window).sendProxy("screen");
+            if (nsScreen == null || Pointer.nativeValue(nsScreen.getPeer()) == 0 || !nsScreen.sendBoolean("respondsToSelector:", RuntimeUtils.sel("auxiliaryTopLeftArea"))) {
+                return false;
+            }
+
+            NSRect auxiliaryTopLeftArea = new NSRect();
+            Runtime.INSTANCE.objc_msgSend_stret(auxiliaryTopLeftArea.getPointer(), nsScreen.getPeer(), RuntimeUtils.sel("auxiliaryTopLeftArea"));
+            auxiliaryTopLeftArea.read();
+
+            return auxiliaryTopLeftArea.width != 0 && auxiliaryTopLeftArea.height != 0;
+        }
+
         public static void setHasDockAndMenuBar(Boolean hasDock, Boolean hasMenuBar) {
             final long autoHideDock = 1L;
             final long hideDock = 1L << 1;
@@ -161,7 +175,22 @@ public final class OS {
                 new Proxy(new Pointer(nsGlContext)).send("update");
             }
         }
-        *///?}
+        *///?} else {
+        public static void setFrame(Window window, int x, int y, int width, int height) {
+            Monitor primaryMonitor = window.monitorManager.getMonitor(org.lwjgl.sdl.SDLVideo.SDL_GetPrimaryDisplay());
+            int primaryMonitorHeight = primaryMonitor == null ? height : primaryMonitor.h();
+
+            Proxy nsWindow = MacOS.getNSWindow(window);
+            NSRect contentRect = new NSRect(x, primaryMonitorHeight - y - height, width, height);
+            long styleMask = ((Number)nsWindow.send("styleMask")).longValue();
+
+            NSRect frameRect = new NSRect();
+            Runtime.INSTANCE.objc_msgSend_stret(frameRect.getPointer(), nsWindow.getPeer(), RuntimeUtils.sel("frameRectForContentRect:styleMask:"), contentRect, styleMask);
+            frameRect.read();
+
+            nsWindow.send("setFrame:display:", frameRect, true);
+        }
+        //?}
 
         public static boolean registerWindowWillReturnFieldEditorStub(Window window) {
             // [NSWindowDelegate windowWillReturnFieldEditor:toObject:] is supposed to be an optional method,
@@ -193,6 +222,39 @@ public final class OS {
                 Pointer.nativeValue(CallbackReference.getFunctionPointer(WINDOW_WILL_RETURN_FIELD_EDITOR_CALLBACK)),
                 "@@:@@"
             );
+        }
+
+        public static class NSRect extends Structure implements Structure.ByValue {
+            public double x;
+            public double y;
+            public double width;
+            public double height;
+
+            public NSRect() {
+                this.write();
+            }
+
+            public NSRect(double x, double y, double width, double height) {
+                this.x = x;
+                this.y = y;
+                this.width = width;
+                this.height = height;
+                this.write();
+            }
+
+            @Override
+            protected List<String> getFieldOrder() {
+                return Arrays.asList("x", "y", "width", "height");
+            }
+        }
+
+        private interface Runtime extends Library {
+            @SuppressWarnings("deprecation")
+            Runtime INSTANCE = Native.loadLibrary("objc.A", Runtime.class);
+
+            void objc_msgSend_stret(Pointer dst, Pointer receiver, Pointer selector);
+
+            void objc_msgSend_stret(Pointer dst, Pointer receiver, Pointer selector, NSRect rect, long number);
         }
 
         private MacOS() { }

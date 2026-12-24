@@ -1,6 +1,7 @@
 package dev.kirant.cwb;
 
 import com.mojang.blaze3d.platform.*;
+import dev.kirant.cwb.util.*;
 import org.lwjgl.system.MemoryStack;
 
 public final class WindowPlacementStrategies {
@@ -56,8 +57,13 @@ public final class WindowPlacementStrategies {
     private static void moveAndResize(Window window) {
         //? if >=26.3 {
         org.lwjgl.sdl.SDLVideo.SDL_SetWindowFullscreen(window.handle(), false);
-        org.lwjgl.sdl.SDLVideo.SDL_SetWindowPosition(window.handle(), window.x, window.y);
-        org.lwjgl.sdl.SDLVideo.SDL_SetWindowSize(window.handle(), window.width, window.height);
+        if (OS.isMacOS()) {
+            org.lwjgl.sdl.SDLVideo.SDL_SyncWindow(window.handle());
+            OS.MacOS.setFrame(window, window.x, window.y, window.width, window.height);
+        } else {
+            org.lwjgl.sdl.SDLVideo.SDL_SetWindowPosition(window.handle(), window.x, window.y);
+            org.lwjgl.sdl.SDLVideo.SDL_SetWindowSize(window.handle(), window.width, window.height);
+        }
         //?} else
         //org.lwjgl.glfw.GLFW.glfwSetWindowMonitor(window.handle(), 0, window.x, window.y, window.width, window.height, -1);
     }
