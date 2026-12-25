@@ -44,8 +44,6 @@ public final class WindowHints {
 
         public static final WindowHint HAS_DOCK;
 
-        public static final WindowHint MOVABLE;
-
         public static final WindowHint RESIZABLE;
 
         public static final WindowHint HAS_SHADOW;
@@ -57,7 +55,6 @@ public final class WindowHints {
 
             HAS_DOCK_AND_MENU_BAR = WindowHint.of(enableDockAndMenuBar, disableDockAndMenuBar);
             HAS_DOCK = WindowHint.of(enableDockAndMenuBar, disableDock);
-            MOVABLE = OS.MacOS::setMovable;
             RESIZABLE = OS.MacOS::setResizable;
             HAS_SHADOW = OS.MacOS::setHasShadow;
         }

@@ -137,8 +137,8 @@ public final class OS {
             MacOS.getNSWindow(window).send("setHasShadow:", hasShadow);
         }
 
-        public static void setMovable(Window window, boolean movable) {
-            MacOS.getNSWindow(window).send("setMovable:", movable);
+        public static void setMovableByWindowBackground(Window window, boolean movableByWindowBackground) {
+            MacOS.getNSWindow(window).send("setMovableByWindowBackground:", movableByWindowBackground);
         }
 
         public static void setResizable(Window window, boolean resizable) {
