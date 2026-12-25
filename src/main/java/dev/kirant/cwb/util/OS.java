@@ -26,6 +26,11 @@ public final class OS {
         return OS.isUnix() && System.getProperty("os.name").contains("Mac");
     }
 
+    public static boolean isArm64() {
+        String arch = System.getProperty("os.arch");
+        return arch.equalsIgnoreCase("aarch64") || arch.equalsIgnoreCase("arm64");
+    }
+
     //~ if >=26.3 'glfw.GLFW.glfw' -> 'sdl.SDLVideo.SDL_', 'PollEvents(' -> 'SyncWindow(window.handle()', FocusWindow -> ShowWindow {
     public static void sync(Window window) {
         org.lwjgl.sdl.SDLVideo.SDL_SyncWindow(window.handle());
@@ -124,9 +129,14 @@ public final class OS {
                 return false;
             }
 
-            NSRect auxiliaryTopLeftArea = new NSRect();
-            Runtime.INSTANCE.objc_msgSend_stret(auxiliaryTopLeftArea.getPointer(), nsScreen.getPeer(), RuntimeUtils.sel("auxiliaryTopLeftArea"));
-            auxiliaryTopLeftArea.read();
+            NSRect auxiliaryTopLeftArea;
+            if (OS.isArm64()) {
+                auxiliaryTopLeftArea = new NSRect(MacOS.toPointer(nsScreen.send("auxiliaryTopLeftArea")));
+            } else {
+                auxiliaryTopLeftArea = new NSRect();
+                ObjC.X86.INSTANCE.objc_msgSend_stret(auxiliaryTopLeftArea.getPointer(), nsScreen.getPeer(), RuntimeUtils.sel("auxiliaryTopLeftArea"));
+                auxiliaryTopLeftArea.read();
+            }
 
             return auxiliaryTopLeftArea.width != 0 && auxiliaryTopLeftArea.height != 0;
         }
@@ -184,11 +194,16 @@ public final class OS {
             NSRect contentRect = new NSRect(x, primaryMonitorHeight - y - height, width, height);
             long styleMask = ((Number)nsWindow.send("styleMask")).longValue();
 
-            NSRect frameRect = new NSRect();
-            Runtime.INSTANCE.objc_msgSend_stret(frameRect.getPointer(), nsWindow.getPeer(), RuntimeUtils.sel("frameRectForContentRect:styleMask:"), contentRect, styleMask);
-            frameRect.read();
+            NSRect frameRect;
+            if (OS.isArm64()) {
+                frameRect = new NSRect(MacOS.toPointer(nsWindow.send("frameRectForContentRect:styleMask:", contentRect, styleMask)));
+            } else {
+                frameRect = new NSRect();
+                ObjC.X86.INSTANCE.objc_msgSend_stret(frameRect.getPointer(), nsWindow.getPeer(), RuntimeUtils.sel("frameRectForContentRect:styleMask:"), contentRect, styleMask);
+                frameRect.read();
+            }
 
-            nsWindow.send("setFrame:display:", frameRect, true);
+            nsWindow.send("setFrame:display:", frameRect.copy(), true);
         }
         //?}
 
@@ -224,6 +239,18 @@ public final class OS {
             );
         }
 
+        private static Pointer toPointer(Object value) {
+            if (value instanceof Pointer) {
+                return (Pointer)value;
+            }
+
+            if (value instanceof Proxy) {
+                return ((Proxy)value).getPeer();
+            }
+
+            return new Pointer(((Number)value).longValue());
+        }
+
         public static class NSRect extends Structure implements Structure.ByValue {
             public double x;
             public double y;
@@ -242,19 +269,30 @@ public final class OS {
                 this.write();
             }
 
+            public NSRect(Pointer pointer) {
+                super(pointer);
+                this.read();
+            }
+
+            public NSRect copy() {
+                return new NSRect(this.x, this.y, this.width, this.height);
+            }
+
             @Override
             protected List<String> getFieldOrder() {
                 return Arrays.asList("x", "y", "width", "height");
             }
         }
 
-        private interface Runtime extends Library {
-            @SuppressWarnings("deprecation")
-            Runtime INSTANCE = Native.loadLibrary("objc.A", Runtime.class);
+        private interface ObjC extends Library {
+            interface X86 {
+                @SuppressWarnings("deprecation")
+                X86 INSTANCE = Native.loadLibrary("objc.A", X86.class);
 
-            void objc_msgSend_stret(Pointer dst, Pointer receiver, Pointer selector);
+                void objc_msgSend_stret(Pointer dst, Pointer receiver, Pointer selector);
 
-            void objc_msgSend_stret(Pointer dst, Pointer receiver, Pointer selector, NSRect rect, long number);
+                void objc_msgSend_stret(Pointer dst, Pointer receiver, Pointer selector, NSRect rect, long number);
+            }
         }
 
         private MacOS() { }
