@@ -131,7 +131,7 @@ public final class OS {
 
             NSRect auxiliaryTopLeftArea;
             if (OS.isArm64()) {
-                auxiliaryTopLeftArea = new NSRect(MacOS.toPointer(nsScreen.send("auxiliaryTopLeftArea")));
+                auxiliaryTopLeftArea = ObjC.Arm64.INSTANCE.objc_msgSend(nsScreen.getPeer(), RuntimeUtils.sel("auxiliaryTopLeftArea"));
             } else {
                 auxiliaryTopLeftArea = new NSRect();
                 ObjC.X86.INSTANCE.objc_msgSend_stret(auxiliaryTopLeftArea.getPointer(), nsScreen.getPeer(), RuntimeUtils.sel("auxiliaryTopLeftArea"));
@@ -196,7 +196,7 @@ public final class OS {
 
             NSRect frameRect;
             if (OS.isArm64()) {
-                frameRect = new NSRect(MacOS.toPointer(nsWindow.send("frameRectForContentRect:styleMask:", contentRect, styleMask)));
+                frameRect = ObjC.Arm64.INSTANCE.objc_msgSend(nsWindow.getPeer(), RuntimeUtils.sel("frameRectForContentRect:styleMask:"), contentRect, styleMask);
             } else {
                 frameRect = new NSRect();
                 ObjC.X86.INSTANCE.objc_msgSend_stret(frameRect.getPointer(), nsWindow.getPeer(), RuntimeUtils.sel("frameRectForContentRect:styleMask:"), contentRect, styleMask);
@@ -239,18 +239,6 @@ public final class OS {
             );
         }
 
-        private static Pointer toPointer(Object value) {
-            if (value instanceof Pointer) {
-                return (Pointer)value;
-            }
-
-            if (value instanceof Proxy) {
-                return ((Proxy)value).getPeer();
-            }
-
-            return new Pointer(((Number)value).longValue());
-        }
-
         public static class NSRect extends Structure implements Structure.ByValue {
             public double x;
             public double y;
@@ -284,9 +272,17 @@ public final class OS {
             }
         }
 
+        @SuppressWarnings("deprecation")
         private interface ObjC extends Library {
+            interface Arm64 {
+                Arm64 INSTANCE = Native.loadLibrary("objc.A", Arm64.class);
+
+                NSRect objc_msgSend(Pointer receiver, Pointer selector);
+
+                NSRect objc_msgSend(Pointer receiver, Pointer selector, NSRect rect, long number);
+            }
+
             interface X86 {
-                @SuppressWarnings("deprecation")
                 X86 INSTANCE = Native.loadLibrary("objc.A", X86.class);
 
                 void objc_msgSend_stret(Pointer dst, Pointer receiver, Pointer selector);
