@@ -40,6 +40,7 @@ public final class FullscreenTypes {
             placementStrategy,
             new WindowHint[]
             {
+                (w, v) -> OS.MacOS.setMovable(w, true),
                 WindowHints.DECORATED,
                 WindowHints.AUTO_ICONIFY,
                 (w, v) -> OS.MacOS.registerWindowWillReturnFieldEditorStub(w),
@@ -47,7 +48,6 @@ public final class FullscreenTypes {
                 // macOS then proceeds to ghost maximization requests for such windows.
                 // Thanks everybody for your cooperation! Very fun and useful behavior.
                 (w, v) -> OS.MacOS.setResizable(w, true),
-                (w, v) -> OS.MacOS.setMovable(w, true),
                 hasDockOrMenuBar,
                 WindowHints.MacOS.HAS_SHADOW,
             },
