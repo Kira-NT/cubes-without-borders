@@ -273,8 +273,8 @@ public final class OS {
         }
 
         @SuppressWarnings("deprecation")
-        private interface ObjC extends Library {
-            interface Arm64 {
+        private interface ObjC {
+            interface Arm64 extends Library {
                 Arm64 INSTANCE = Native.loadLibrary("objc.A", Arm64.class);
 
                 NSRect objc_msgSend(Pointer receiver, Pointer selector);
@@ -282,7 +282,7 @@ public final class OS {
                 NSRect objc_msgSend(Pointer receiver, Pointer selector, NSRect rect, long number);
             }
 
-            interface X86 {
+            interface X86 extends Library {
                 X86 INSTANCE = Native.loadLibrary("objc.A", X86.class);
 
                 void objc_msgSend_stret(Pointer dst, Pointer receiver, Pointer selector);
