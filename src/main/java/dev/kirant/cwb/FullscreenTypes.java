@@ -40,6 +40,7 @@ public final class FullscreenTypes {
             placementStrategy,
             new WindowHint[]
             {
+                (w, v) -> OS.MacOS.setMovable(w, true),
                 WindowHints.DECORATED,
                 WindowHints.AUTO_ICONIFY,
                 (w, v) -> OS.MacOS.registerWindowWillReturnFieldEditorStub(w),
@@ -58,7 +59,7 @@ public final class FullscreenTypes {
                 WindowHints.MacOS.HAS_SHADOW,
                 WindowHints.RESIZABLE,
                 WindowHints.MacOS.RESIZABLE,
-                (w, v) -> OS.MacOS.setMovableByWindowBackground(w, false),
+                WindowHints.MacOS.MOVABLE,
             }
         );
     }
