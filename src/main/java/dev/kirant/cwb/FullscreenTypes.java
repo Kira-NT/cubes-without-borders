@@ -40,7 +40,10 @@ public final class FullscreenTypes {
             placementStrategy,
             new WindowHint[]
             {
-                (w, v) -> OS.MacOS.setMovable(w, true),
+                (w, v) -> {
+                    OS.sync(w);
+                    OS.MacOS.setMovable(w, true);
+                },
                 WindowHints.DECORATED,
                 WindowHints.AUTO_ICONIFY,
                 (w, v) -> OS.MacOS.registerWindowWillReturnFieldEditorStub(w),
